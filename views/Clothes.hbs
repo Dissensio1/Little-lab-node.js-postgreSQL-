@@ -11,12 +11,19 @@
     <form action="/clothes" method="GET">
         <label for="clothetype">Выберите тип вещи:</label>
         <select name="clothetype" id="clothe-select">
-            <option value="0">Все типы одежды</option>
-            {{#each Clothes}}
-            <option value="{{this.clothetype}}">{{this.clothetype}}</option>
+            <option value="0" {{#if (eq selectedType "0" )}}selected{{/if}}>Все типы одежды</option>
+            {{#each Clothetypes}}
+            <option value="{{this}}" {{#if (eq ../selectedType this)}}selected{{/if}}>{{this}}</option>
             {{/each}}
         </select>
 
+        <label for="itemsize">Выберите размер вещи:</label>
+        <select name="itemsize" id="clothe-select">
+            <option value="0" {{#if (eq selectedType "0" )}}selected{{/if}}>Все размеры одежды</option>
+            {{#each Sizes}}
+            <option value="{{this}}" {{#if (eq ../selectedSize this)}}selected{{/if}}>{{this}}</option>
+            {{/each}}
+        </select>
         <button type="submit">Фильтровать</button>
     </form>
 
@@ -52,7 +59,7 @@
             <td>{{this.description}}</td>
             <td><a href="/clothes/editClothe/{{this.id}}">Edit</a></td>
 
-            <td> <a href="/sales/addToCart /{{this.id}}">В корзину</a></td>
+            <td> <a href="/sales/addToCart/{{this.id}}">В корзину</a></td>
 
             <td>
                 <form action="/clothes/deleteClothe/{{this.id}}" method="POST">

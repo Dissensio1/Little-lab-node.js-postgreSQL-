@@ -3,6 +3,11 @@ const app = express();
 const urlencodedParser = express.urlencoded({ extended: false });
 
 const { Client } = require("pg");
+const hbs = require('hbs');
+
+hbs.registerHelper('eq', function(a, b) {
+    return a === b;
+});
 
 app.set("view engine", "hbs");
 
@@ -19,14 +24,6 @@ app.get("/clothes/addClothes", function (req, res) {
     res.render("addClothes");
 });
 
-app.get("/clothes", async function (req, res) {
-    client.query("SELECT * FROM clothes", function (err, result) {
-        if (err) return console.log(err);
-        const clothes = result.rows;
-        res.render("Clothes", { Clothes: clothes });
-    });
-});
-
 app.get("/clothes/editClothe/:id", async function (req, res) {
     const id = req.params.id;
     client.query("SELECT * FROM clothes WHERE id=$1", [id], function (err, clothes) {
@@ -35,34 +32,56 @@ app.get("/clothes/editClothe/:id", async function (req, res) {
     });
 });
 
-app.get("/clothes", function (req, res) {
-    // Основа SQL-запроса для таблицы Tovars
-    let query = "SELECT * FROM clothes";
-    let filters = []; // Фильтрация по полю
-    let params = [];  // Параметры SQL-запроса
+app.get("/clothes", async function (req, res) {
+    try {
+        let query = "SELECT * FROM clothes";
+        let filters = [];
+        let params = [];
+        let paramIndex = 1;
 
-    let clothetype = req.query.clothetype;
-    //---------------------------------------------------
-    if (clothetype) {   // Если запрос содержит параметра clothetype
-        filters.push("clothetype = $"); // Условие фильтрации
-        params.push(clothetype);    // Параметр SQL-запроса
-    }
+        const { clothetype, itemsize } = req.query;
+        
+        // Обработка фильтрации по типу одежды
+        if (clothetype && clothetype !== "0" && clothetype !== "") {
+            filters.push(`clothetype = $${paramIndex}`);
+            params.push(clothetype);
+            paramIndex++;
+        }
 
-    //---------------------------------------------------
-    // Формирование параметрического SQL-запроса
-    if (clothetype != "" & filters.length) {
-        query += " WHERE " + filters.join(" AND ");
-    }
+        if (itemsize && itemsize !== "0" && itemsize !== "") {
+            filters.push(`itemsize = $${paramIndex}`);
+            params.push(itemsize);
+            paramIndex++;
+        }
 
-    //-----------------------------------------------------------------------
-    // Запрос списка товаров
-    client.query(query, params, function (err, result) {
-        if (err) return console.log(err);  // Запрос списка типов устройств
+        // Формирование WHERE части запроса
+        if (filters.length > 0) {
+            query += " WHERE " + filters.join(" AND ");
+        }
 
-        // Запрос списка типов устройств 
+        const result = await client.query(query, params);
         const clothes = result.rows;
-        res.render("Clothes", { Clothes: clothes });
-    });
+
+        // Получаем уникальные типы одежды для селекта
+        const typesResult = await client.query("SELECT DISTINCT clothetype FROM clothes");
+        const clothetypes = typesResult.rows.map(row => row.clothetype);
+
+        // Получаем уникальные размеры одежды для селекта
+        const sizesResult = await client.query("SELECT DISTINCT itemsize FROM clothes ORDER BY itemsize");
+        const sizes = sizesResult.rows.map(row => row.itemsize);
+
+        // Передаем данные в шаблон
+        res.render("Clothes", { 
+            Clothes: clothes,
+            Clothetypes: clothetypes,
+            Sizes: sizes,
+            selectedType: clothetype || "0",
+            selectedSize: itemsize || "0"
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).send('Ошибка сервера');
+    }
 });
 
 app.post("/clothes/postAddClothes", urlencodedParser, function (req, res) {
