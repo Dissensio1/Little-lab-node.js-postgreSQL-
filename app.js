@@ -3,6 +3,7 @@ const app = express();
 const urlencodedParser = express.urlencoded({ extended: false });
 
 const { Client } = require("pg");
+require('dotenv').config();
 const hbs = require('hbs');
 
 hbs.registerHelper('eq', function(a, b) {
@@ -140,11 +141,11 @@ app.post("/clothes/deleteClothe/:id", function (req, res) {
 });
 
 const client = new Client({
-    user: "bebrik",
-    host: "localhost",
-    database: "Mech",
-    password: "bebrabebra",
-    port: "5432"
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: process.env.DB_NAME,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT
 });
 client.connect();
 
