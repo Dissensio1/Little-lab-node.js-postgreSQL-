@@ -1,0 +1,76 @@
+<html>
+
+<head>
+    <title> Магазин одежды Mech </title>
+</head>
+
+<body>
+    <h1>Список товаров</h1>
+    <p><a href="/clothes/addClothes">Новая вещь</a></p>
+
+    <form action="/clothes" method="GET">
+        <label for="clothetype">Выберите тип вещи:</label>
+        <select name="clothetype" id="clothe-select">
+            <option value="0">Все типы одежды</option>
+            {{#each Clothes}}
+            <option value="{{this.clothetype}}">{{this.clothetype}}</option>
+            {{/each}}
+        </select>
+
+        <button type="submit">Фильтровать</button>
+    </form>
+
+    <table border="1">
+        <tr>
+            <th>clothesId</th>
+            <th>clothetype</th>
+            <th>accessorytype</th>
+            <th>collection</th>
+            <th>itemsize</th>
+            <th>fittype</th>
+            <th>itemname</th>
+            <th>images</th>
+            <th>price</th>
+            <th>instock</th>
+            <th>description</th>
+            <th></th>
+            <th></th>
+        </tr>
+
+        {{#each Clothes}}
+        <tr>
+            <td>{{this.id}}</td>
+            <td>{{this.clothetype}}</td>
+            <td>{{this.accessorytype}}</td>
+            <td>{{this.collection}}</td>
+            <td>{{this.itemsize}}</td>
+            <td>{{this.fittype}}</td>
+            <td>{{this.itemname}}</td>
+            <td>{{this.images}}</td>
+            <td>{{this.price}}</td>
+            <td>{{this.instock}}</td>
+            <td>{{this.description}}</td>
+            <td><a href="/clothes/editClothe/{{this.id}}">Edit</a></td>
+
+            <td> <a href="/sales/addToCart /{{this.id}}">В корзину</a></td>
+
+            <td>
+                <form action="/clothes/deleteClothe/{{this.id}}" method="POST">
+                    <button type="submit" onclick="return confirm(
+                'Вы уверены, что хотите удалить этого товара?');">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {{/each}}
+    </table>
+
+    <br />
+    Количество товаров в Корзине: {{cartLen}}
+    <br />
+    <a href="/sales/getCart">Оформление продажи</a> <br />
+    <a href="/clients">К списку клиентов</a>
+
+    <body>
+        <html>

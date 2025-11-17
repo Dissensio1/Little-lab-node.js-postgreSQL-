@@ -1,0 +1,71 @@
+<html>
+
+<head>
+    <title>Ввод данных новой вещи</title>
+</head>
+
+<body>
+    <h1>Данные новой вещи</h1>
+    <form action="/clothes/postAddClothes" method="POST">
+        <label>clothetype</label><br>
+        <select name="clothetype">
+            <option value="Hoodie">Hoodie</option>
+            <option value="T-shirt">T-shirt</option>
+            <option value="Shirt">Shirt</option>
+            <option value="Jacket">Jacket</option>
+            <option value="Pants">Pants</option>
+        </select><br>
+
+        <label>accessorytype</label><br>
+        <select name="accessorytype">
+            <option value="Ring">Ring</option>
+            <option value="Hat">Hat</option>
+            <option value="Scarf">Scarf</option>
+        </select><br>
+
+        <label>collection</label><br>
+        <select name="collection">
+            <option value="Summer2025">Summer2025</option>
+            <option value="Fall2025">Fall2025</option>
+            <option value="Winter2025">Winter2025</option>
+        </select><br>
+
+        <label>itemsize</label><br>
+        <select name="itemsize">
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+        </select><br>
+
+        <label>fittype</label><br>
+        <select name="fittype">
+            <option value="Loose">Loose</option>
+            <option value="Normal">Normal</option>
+            <option value="Skinny">Skinny</option>
+        </select><br>
+
+        <label>itemname</label><br>
+        <input name="itemname" /><br><br>
+
+        <label>images</label><br>
+        <input name="images" /><br><br>
+
+        <label>price</label><br>
+        <input name="price" type="number" /><br><br>
+
+        <label>instock</label><br>
+        <input name="instock" type="number" /><br><br>
+
+        <label>description</label><br>
+        <input name="description" />
+        <br><br>
+
+        <input type="submit" value="Отправить" />
+    </form>
+
+    <a href="/Tovars">Все товары</a>
+</body>
+</html>

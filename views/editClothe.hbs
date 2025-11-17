@@ -1,0 +1,73 @@
+<html>
+
+<head>
+    <title>Редактирование данных вещи</title>
+</head>
+
+<body>
+    <h2>Редактирование данных вещи</h2>
+    <form action="/clothes/postEditClothe" method="POST">
+        <input type="hidden" name="id" value="{{Clothe.id}}" />
+
+        <label>clothetype</label><br>
+        <select name="clothetype" value="{{Clothe.clothetype}}">
+            <option value="Hoodie">Hoodie</option>
+            <option value="T-Shirt">T-Shirt</option>
+            <option value="Shirt">Shirt</option>
+            <option value="Jacket">Jacket</option>
+            <option value="Pants">Pants</option>
+        </select><br>
+
+        <label>accessorytype</label><br>
+        <select name="accessorytype" value="{{Clothe.accessorytype}}">
+            <option value="Ring">Ring</option>
+            <option value="Hat">Hat</option>
+            <option value="Scarf">Scarf</option>
+        </select><br>
+
+        <label>collection</label><br>
+        <select name="collection" value="{{Clothe.collection}}">
+            <option value="Summer2025">Summer2025</option>
+            <option value="Fall2025">Fall2025</option>
+            <option value="Winter2025">Winter2025</option>
+        </select><br>
+
+        <label>itemsize</label><br>
+        <select name="itemsize" value="{{Clothe.itemsize}}">
+            <option value="XS">XS</option>
+            <option value="S">S</option>
+            <option value="M">M</option>
+            <option value="L">L</option>
+            <option value="XL">XL</option>
+            <option value="XXL">XXL</option>
+        </select><br>
+
+        <label>fittype</label><br>
+        <select name="fittype" value="{{Clothe.fittype}}">
+            <option value="Loose">Loose</option>
+            <option value="Normal">Normal</option>
+            <option value="Skinny">Skinny</option>
+        </select><br>
+
+        <label>itemname</label><br>
+        <input name="itemname" value="{{Clothe.itemname}}" /><br>
+
+        <label>images</label><br>
+        <input name="images" value="{{Clothe.images}}" /><br>
+
+        <label>price</label><br>
+        <input name="price" value="{{Clothe.price}}" type="number" /><br>
+
+        <label>instock</label><br>
+        <input name="instock" value="{{Clothe.instock}}" type="number" /><br>
+
+        <label>description</label><br>
+        <input name="description" value="{{Clothe.description}}" /><br><br>
+
+
+        <input type="submit" value="Отправить" />
+    </form>
+
+    <a href="/clothes">Список товаров</a>
+</body>
+</html>
