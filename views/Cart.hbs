@@ -1,0 +1,40 @@
+<h1>Корзина</h1>
+
+<h1>Оформление заказа</h1>
+
+<h2>Корзина</h2>
+{{#if cartClothes.length}}
+<table border="1">
+    <tr>
+        <th>Наимен-ие</th>
+        <th>Цена</th>
+        <th>Коллекция</th>
+    </tr>
+
+    {{#each cartClothes}}
+    <tr>
+        <td>{{this.itemname}}</td>
+        <td>{{this.price}}</td>
+        <td>{{this.collection}}</td>
+        {{/each}}
+</table>
+<br />
+Всего на {{totalPrice}} рублей
+<br />
+<a href="/clothes"> Назад к списку товаров </a>
+<br /> <br />
+
+<form action="/sales/cartToHistory" method="POST">
+    <select name="id" id="id">
+        <option value="0">Выберите Клиента:</option>
+        {{#each Clients}}
+           <option value="{{this.id}}">  {{this.clientname}}</option>
+        {{/each}}
+    </select>
+
+    <button type="submit"> Оплатить заказ </button>
+</form>
+
+{{else}}
+<p>Ваша корзина пуста!</p>
+{{/if}}

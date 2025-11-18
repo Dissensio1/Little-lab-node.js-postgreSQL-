@@ -1,0 +1,29 @@
+<html>
+
+<head>
+    <title>Редактирование данных товара</title>
+</head>
+
+  <body>
+        <h2>Редактирование данных клиента</h2>
+        <form action="/clients/postEditClient" method="POST">
+            <input type="hidden" name="id" value="{{client.id}}" />
+
+            <label>Имя</label><br>
+            <input name="clientname" value="{{client.clientname}}" /><br>
+
+            <label>Год рождения</label><br>
+            <input name="birthyear" value="{{client.birthyear}}" /><br>
+
+            <label>Адрес</label><br>
+            <input name="address" value="{{client.address}}" /><br>
+
+            <label>Телефон</label><br>
+            <input name="phonenumber" value="{{client.phonenumber}}" /><br><br>
+
+            <input type="submit" value="Отправить" />
+        </form>
+
+        <a href="/clients">Список клиентов</a>
+  </body>
+</html>

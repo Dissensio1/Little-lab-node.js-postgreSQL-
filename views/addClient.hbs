@@ -1,0 +1,27 @@
+<html>
+
+<head>
+    <title>Ввод данных нового Клиента</title>
+</head>
+
+<body>
+    <h1>Данные нового Клиента</h1>
+    <form action="/clients/postAddClient" method="POST">
+        <label>Имя</label><br>
+        <input name="clientname" /><br>
+
+        <label>Год рождения</label><br>
+        <input name="birthyear" type="number"/> <br>
+
+        <label>Адрес</label><br>
+        <input name="address" /><br>
+
+        <label>Телефон</label><br>
+        <input name="phonenumber" /> <br>
+
+        <input type="submit" value="Отправить" />
+    </form>
+
+    <a href="/clients">Все клиенты</a>
+</body>
+</html>

@@ -6,12 +6,13 @@ const { Client } = require("pg");
 require('dotenv').config();
 const hbs = require('hbs');
 
-hbs.registerHelper('eq', function(a, b) {
+let cart = [];
+
+hbs.registerHelper('eq', function (a, b) {
     return a === b;
 });
 
 app.set("view engine", "hbs");
-
 
 app.get("/", function (req, res) {
     res.render("Index");
@@ -41,7 +42,7 @@ app.get("/clothes", async function (req, res) {
         let paramIndex = 1;
 
         const { clothetype, itemsize } = req.query;
-        
+
         // Обработка фильтрации по типу одежды
         if (clothetype && clothetype !== "0" && clothetype !== "") {
             filters.push(`clothetype = $${paramIndex}`);
@@ -71,18 +72,93 @@ app.get("/clothes", async function (req, res) {
         const sizesResult = await client.query("SELECT DISTINCT itemsize FROM clothes ORDER BY itemsize");
         const sizes = sizesResult.rows.map(row => row.itemsize);
 
+        let cartlength = cart.length;
+
         // Передаем данные в шаблон
-        res.render("Clothes", { 
+        res.render("Clothes", {
             Clothes: clothes,
             Clothetypes: clothetypes,
             Sizes: sizes,
             selectedType: clothetype || "0",
-            selectedSize: itemsize || "0"
+            selectedSize: itemsize || "0",
+            Cartlength: cartlength
         });
     } catch (err) {
         console.log(err);
         res.status(500).send('Ошибка сервера');
     }
+});
+
+app.get("/clients", function (req, res) {
+    client.query("SELECT * FROM clients", function (err, result) {
+        if (err) return console.log(err);
+
+        const clients = result.rows;
+        // Передача данных на представление
+        res.render("Clients.hbs", {
+            Clients: clients
+        });
+    });
+});
+
+app.get("/clients/addClient", function (req, res) {
+    res.render("addClient.hbs");
+});
+
+app.get("/clients/editClient/:id", function (req, res) {
+    const id = req.params.id;
+    client.query("SELECT * FROM clients WHERE id=$1", [id],
+        function (err, clients) {
+            if (err) return console.log(err);
+
+            res.render("editClient.hbs", {
+                client: clients.rows[0]
+            });
+        });
+});
+
+app.get("/sales/addToCart/:id", urlencodedParser, function (req, res) {
+    const id = req.params.id;
+    // Выбор товара из базы данных
+    client.query("SELECT * FROM clothes WHERE id=$1", [id], function (err, clothe) {
+        if (err) return console.log(err);
+
+        // Добавление служащего в массив cart[]
+        cart.push(clothe.rows[0]);
+
+        // Переход на страницу просмотра списка служащих
+        res.redirect("/clothes");
+    });
+});
+
+app.get("/sales/getCart", function (req, res) {
+    // Вычисление стоимости товаров в Корзине
+    const totalPrice = cart.reduce((total, clothe) => total + clothe.price, 0);
+
+    client.query("SELECT * FROM clients", function (err, clients) {
+        if (err) return console.log(err);
+
+        res.render("Cart.hbs", {
+            cartClothes: cart,
+            totalPrice: totalPrice,
+            Clients: clients.rows
+        });
+    });
+});
+
+app.get("/clients/getHistory/:id", function (req, res) {
+    const clientId = req.params.id;
+
+    // Отбор покупок клиента из таблицы history
+    client.query("SELECT * FROM history WHERE clientid=$1", [clientId],
+        function (err, history) {
+            if (err) return console.log(err);
+
+
+            res.render("History.hbs", {
+                History: history.rows
+            });
+        });
 });
 
 app.post("/clothes/postAddClothes", urlencodedParser, function (req, res) {
@@ -139,6 +215,60 @@ app.post("/clothes/deleteClothe/:id", function (req, res) {
             res.redirect("/clothes");
         });
 });
+
+app.post("/clients/postAddClient", urlencodedParser, function (req, res) {
+    if (!req.body) return res.sendStatus(400);
+
+    const clientname = req.body.clientname;
+    const birthyear = req.body.birthyear;
+    const address = req.body.address;
+    const phonenumber = req.body.phonenumber;
+
+    client.query("INSERT INTO clients (clientname, birthyear, address, phonenumber) VALUES($1, $2, $3, $4)",
+        [clientname, birthyear, address, phonenumber],
+        function (err, client) {
+            if (err) return console.log(err);
+
+            res.redirect("/clients");
+        });
+});
+
+app.post("/clients/postEditClient", urlencodedParser, function (req, res) {
+
+    if (!req.body) return res.sendStatus(400);
+
+    const clientname = req.body.clientname;
+    const address = req.body.address;
+    const phonenumber = req.body.phonenumber;
+    const birthyear = req.body.birthyear;
+    const id = req.body.id;
+
+    client.query("UPDATE clients SET clientname=$1, birthyear=$2, address=$3, phonenumber=$4 WHERE id=$5",
+        [clientname, birthyear, address, phonenumber, id], function (err, client) {
+            if (err) return console.log(err);
+
+            res.redirect("/clients");
+        });
+});
+
+app.post("/sales/cartToHistory", urlencodedParser, function (req, res) {
+
+    const clientId = req.body.id;
+
+    // Перебираем все товары в корзине и сохраняем их в истории покупок
+    cart.forEach(clothe => {
+        client.query("INSERT INTO history (clotheid, clientid) VALUES ($1, $2)",
+            [clothe.id, clientId], function (err) {
+                if (err) console.log(err);
+            });
+    });
+
+    // Очищаем корзину после оформления заказа
+    cart = [];
+
+    res.redirect("/clothes");
+});
+
 
 const client = new Client({
     user: process.env.DB_USER,
